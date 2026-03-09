@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleAI - Smart Dress & Outfit App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #e94560;
+            --accent2: #0f3460;
+            --text: #eaeaea;
+            --background: #0f0f1a;
+            --card-bg: rgba(26, 26, 46, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Star Background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 15, 26, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-style: italic;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--text);
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after,
+        nav a.active::after {
+            width: 100%;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .mobile-menu span {
+            width: 25px;
+            height: 2px;
+            background: var(--text);
+            transition: 0.3s;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 120px 20px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 72px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--accent), #ff6b8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 20px;
+            max-width: 600px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .typing-text {
+            display: inline;
+        }
+
+        .typing-text::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .cta-btn {
+            padding: 16px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), #ff6b8a);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        /* Floating Icons */
+        .floating-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-icon:nth-child(1) { top: 15%; left: 10%; animation-delay: 0s; }
+        .floating-icon:nth-child(2) { top: 25%; right: 15%; animation-delay: 1s; }
+        .floating-icon:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 2s; }
+        .floating-icon:nth-child(4) { bottom: 30%; right: 10%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Features Section */
+        .features {
+            padding: 80px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            margin-bottom: 60px;
+        }
+
+        .section-title span {
+            color: var(--accent);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(233, 69, 96, 0.2);
+            border-color: var(--accent);
+        }
+
+        .feature-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        /* Sections */
+        .section {
+            padding: 80px 20px;
+            position: relative;
+            z-index: 1;
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* AI Outfit Generator */
+        .outfit-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 40px 0;
+            min-height: 200px;
+            align-items: center;
+        }
+
+        .outfit-item {
+            width: 150px;
+            height: 180px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            animation: popIn 0.5s ease;
+        }
+
+        .outfit-item span {
+            font-size: 12px;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .generate-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 16px 50px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), #ff6b8a);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .generate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .save-btn {
+            display: block;
+            margin: 10px auto;
+            padding: 10px 30px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            border-radius: 30px;
+            color: var(--accent);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Wardrobe */
+        .wardrobe-filters {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 25px;
+            background: var(--card-bg);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 30px;
+            color: var(--text);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .wardrobe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .wardrobe-item {
+            aspect-ratio: 1;
+            background: var(--card-bg);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .wardrobe-item:hover {
+            transform: scale(1.05);
+            border-color: var(--accent);
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 25px;
+            height: 25px;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .wardrobe-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .add-item-btn {
+            aspect-ratio: 1;
+            background: transparent;
+            border: 2px dashed rgba(233, 69, 96, 0.5);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--accent);
+        }
+
+        .add-item-btn:hover {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        /* Virtual Try-On */
+        .tryon-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .upload-zone {
+            border: 3px dashed rgba(233, 69, 96, 0.5);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: var(--card-bg);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .preview-zone {
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            background: var(--card-bg);
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 15px;
+        }
+
+        .outfit-selector {
+            margin-top: 20px;
+        }
+
+        .outfit-selector h4 {
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .outfit-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .outfit-option {
+            width: 60px;
+            height: 60px;
+            background: var(--card-bg);
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .outfit-option:hover,
+        .outfit-option.selected {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        /* Favorites */
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .favorite-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .favorite-card .outfit-display {
+            margin: 15px 0;
+        }
+
+        .favorite-card .outfit-item {
+            width: 70px;
+            height: 80px;
+            font-size: 30px;
+        }
+
+        .remove-favorite {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(233, 69, 96, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .social-links a {
+            font-size: 24px;
+            transition: 0.3s;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px);
+            color: var(--accent);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--primary);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-content h3 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .emoji-btn {
+            font-size: 30px;
+            padding: 10px;
+            background: var(--card-bg);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .emoji-btn:hover {
+            border-color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--card-bg);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .modal-btn {
+            padding: 12px 40px;
+            background: var(--accent);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            nav {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: rgba(15, 15, 26, 0.95);
+                flex-direction: column;
+                padding: 20px;
+                gap: 15px;
+                display: none;
+            }
+
+            nav.active {
+                display: flex;
+            }
+
+            .mobile-menu {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: 40px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .section-title {
+                font-size: 32px;
+            }
+
+            .tryon-container {
+                grid-template-columns: 1fr;
+            }
+
+            .outfit-display {
+                gap: 15px;
+            }
+
+            .outfit-item {
+                width: 100px;
+                height: 120px;
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Star Background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">Style<span>AI</span></div>
+        <nav id="nav">
+            <a href="#" class="active" data-section="home">Home</a>
+            <a href="#" data-section="generator">AI Outfits</a>
+            <a href="#" data-section="wardrobe">Wardrobe</a>
+            <a href="#" data-section="tryon">Try-On</a>
+            <a href="#" data-section="favorites">Favorites</a>
+        </nav>
+        <div class="mobile-menu" id="mobileMenu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </header>
+
+    <!-- Home Section -->
+    <section class="hero active" id="home">
+        <div class="floating-icons">
+            <span class="floating-icon">👗</span>
+            <span class="floating-icon">🧥</span>
+            <span class="floating-icon">👠</span>
+            <span class="floating-icon">👜</span>
+        </div>
+        <h1>StyleAI</h1>
+        <p>Your personal <span class="typing-text" id="typingText">AI-powered fashion stylist</span></p>
+        <button class="cta-btn" onclick="navigateTo('generator')">Generate Outfit ✨</button>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <h2 class="section-title">Explore Our <span>Features</span></h2>
+        <div class="features-grid">
+            <div class="feature-card" onclick="navigateTo('generator')">
+                <span class="feature-icon">✨</span>
+                <h3>AI Outfit Generator</h3>
+                <p>Let our AI create perfect outfit combinations tailored to your style preferences instantly.</p>
+            </div>
+            <div class="feature-card" onclick="navigateTo('wardrobe')">
+                <span class="feature-icon">🧥</span>
+                <h3>Smart Wardrobe</h3>
+                <p>Organize and manage your entire wardrobe digitally. Add, categorize, and browse your clothes effortlessly.</p>
+            </div>
+            <div class="feature-card" onclick="navigateTo('tryon')">
+                <span class="feature-icon">📸</span>
+                <h3>Virtual Try-On</h3>
+                <p>Upload your photo and virtually try on different outfits before making any decision.</p>
+            </div>
+            <div class="feature-card" onclick="navigateTo('favorites')">
+                <span class="feature-icon">❤️</span>
+                <h3>Favorites Collection</h3>
+                <p>Save your favorite outfits and create a personal collection of styles you love.</p>
+            </div>
+            <div class="feature-card" onclick="navigateTo('generator')">
+                <span class="feature-icon">🎨</span>
+                <h3>Mix & Match</h3>
+                <p>Experiment with different combinations. Find new ways to style your existing clothes.</p>
+            </div>
+            <div class="feature-card" onclick="navigateTo('tryon')">
+                <span class="feature-icon">🤖</span>
+                <h3>AI Suggestions</h3>
+                <p>Get intelligent recommendations based on your wardrobe and current fashion trends.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Outfit Generator -->
+    <section class="section" id="generator">
+        <div class="container">
+            <h2 class="section-title">AI Outfit <span>Generator</span></h2>
+            <p style="text-align: center; opacity: 0.8;">Let our AI create the perfect outfit for you!</p>
+            
+            <div class="outfit-display" id="outfitDisplay">
+                <div class="outfit-item">👕</div>
+                <div class="outfit-item">👖</div>
+                <div class="outfit-item">👟</div>
+            </div>
+
+            <button class="generate-btn" onclick="generateOutfit()">✨ Generate New Outfit</button>
+            <button class="save-btn" onclick="saveOutfit()">❤️ Save to Favorites</button>
+        </div>
+    </section>
+
+    <!-- Wardrobe -->
+    <section class="section" id="wardrobe">
+        <div class="container">
+            <h2 class="section-title">My <span>Wardrobe</span></h2>
+            
+            <div class="wardrobe-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="tops">Tops</button>
+                <button class="filter-btn" data-filter="bottoms">Bottoms</button>
+                <button class="filter-btn" data-filter="dresses">Dresses</button>
+                <button class="filter-btn" data-filter="shoes">Shoes</button>
+                <button class="filter-btn" data-filter="accessories">Accessories</button>
+            </div>
+
+            <div class="wardrobe-grid" id="wardrobeGrid">
+                <button class="add-item-btn" onclick="openAddModal()">+</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Virtual Try-On -->
+    <section class="section" id="tryon">
+        <div class="container">
+            <h2 class="section-title">Virtual <span>Try-On</span></h2>
+            
+            <div class="tryon-container">
+                <div>
+                    <div class="upload-zone" id="uploadZone">
+                        <span class="upload-icon">📸</span>
+                        <h3>Upload Your Photo</h3>
+                        <p style="opacity: 0.7; margin-top: 10px;">Drag & drop or click to browse</p>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                    </div>
+                </div>
+                
+                <div class="preview-zone">
+                    <img id="previewImage" class="preview-image" style="display: none;">
+                    <div id="previewPlaceholder" style="text-align: center;">
+                        <span style="font-size: 80px;">👤</span>
+                        <p style="margin-top: 20px; opacity: 0.7;">Your photo will appear here</p>
+                    </div>
+                    
+                    <div class="outfit-selector" id="outfitSelector">
+                        <h4>Select an Outfit to Try On:</h4>
+                        <div class="outfit-options">
+                            <button class="outfit-option selected" data-emoji="👗">👗</button>
+                            <button class="outfit-option" data-emoji="🧥">🧥</button>
+                            <button class="outfit-option" data-emoji="👔">👔</button>
+                            <button class="outfit-option" data-emoji="👕">👕</button>
+                            <button class="outfit-option" data-emoji="👖">👖</button>
+                            <button class="outfit-option" data-emoji="👗">👗</button>
+                            <button class="outfit-option" data-emoji="🩱">🩱</button>
+                            <button class="outfit-option" data-emoji="👘">👘</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Favorites -->
+    <section class="section" id="favorites">
+        <div class="container">
+            <h2 class="section-title">Saved <span>Outfits</span></h2>
+            <div class="favorites-grid" id="favoritesGrid">
+                <p style="text-align: center; opacity: 0.7; width: 100%;">No saved outfits yet. Generate some and save them!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="social-links">
+            <a href="#">📷</a>
+            <a href="#">🐦</a>
+            <a href="#">📘</a>
+            <a href="#">🎵</a>
+        </div>
+        <p>© 2024 StyleAI. All rights reserved. Made with ❤️</p>
+    </footer>
+
+    <!-- Add Item Modal -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeAddModal()">&times;</span>
+            <h3>Add to Wardrobe</h3>
+            
+            <div class="emoji-grid" id="emojiGrid">
+                <!-- Tops -->
+                <button class="emoji-btn" data-emoji="👕" data-category="tops">👕</button>
+                <button class="emoji-btn" data-emoji="👔" data-category="tops">👔</button>
+                <button class="emoji-btn" data-emoji="🧥" data-category="tops">🧥</button>
+                <button class="emoji-btn" data-emoji="👚" data-category="tops">👚</button>
+                <!-- Bottoms -->
+                <button class="emoji-btn" data-emoji="👖" data-category="bottoms">👖</button>
+                <button class="emoji-btn" data-emoji="🩳" data-category="bottoms">🩳</button>
+                <button class="emoji-btn" data-emoji="👖" data-category="bottoms">👖</button>
+                <button class="emoji-btn" data-emoji="🩲" data-category="bottoms">🩲</button>
+                <!-- Dresses -->
+                <button class="emoji-btn" data-emoji="👗" data-category="dresses">👗</button>
+                <button class="emoji-btn" data-emoji="👘" data-category="dresses">👘</button>
+                <button class="emoji-btn" data-emoji="🩱" data-category="dresses">🩱</button>
+                <button class="emoji-btn" data-emoji="👚" data-category="dresses">👚</button>
+                <!-- Shoes -->
+                <button class="emoji-btn" data-emoji="👟" data-category="shoes">👟</button>
+                <button class="emoji-btn" data-emoji="👠" data-category="shoes">👠</button>
+                <button class="emoji-btn" data-emoji="👢" data-category="shoes">👢</button>
+                <button class="emoji-btn" data-emoji="👞" data-category="shoes">👞</button>
+                <!-- Accessories -->
+                <button class="emoji-btn" data-emoji="👜" data-category="accessories">👜</button>
+                <button class="emoji-btn" data-emoji="👒" data-category="accessories">👒</button>
+                <button class="emoji-btn" data-emoji="🧣" data-category="accessories">🧣</button>
+                <button class="emoji-btn" data-emoji="🕶️" data-category="accessories">🕶️</button>
+            </div>
+            
+            <input type="text" class="modal-input" id="itemName" placeholder="Item name (optional)">
+            <button class="modal-btn" onclick="addItem()">Add Item</button>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let wardrobe = JSON.parse(localStorage.getItem('wardrobe')) || [
+            { id: 1, emoji: '👕', name: 'White T-Shirt', category: 'tops' },
+            { id: 2, emoji: '👖', name: 'Blue Jeans', category: 'bottoms' },
+            { id: 3, emoji: '👗', name: 'Summer Dress', category: 'dresses' },
+            { id: 4, emoji: '👟', name: 'Sneakers', category: 'shoes' },
+            { id: 5, emoji: '👜', name: 'Handbag', category: 'accessories' }
+        ];
+
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        let currentFilter = 'all';
+        let selectedEmoji = null;
+        let selectedOutfitForTryOn = '👗';
+
+        // Generate Stars
+        function generateStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Navigation
+        function navigateTo(section) {
+            document.querySelectorAll('.hero, .section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            
+            if (section === 'home') {
+                document.getElementById('home').classList.add('active');
+                document.querySelector('nav a[data-section="home"]').classList.add('active');
+            } else {
+                document.getElementById(section).classList.add('active');
+                document.querySelector(`nav a[data-section="${section}"]`).classList.add('active');
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigateTo(link.dataset.section);
+            });
+        });
+
+        // Mobile Menu
+        document.getElementById('mobileMenu').addEventListener('click', () => {
+            document.getElementById('nav').classList.toggle('active');
+        });
+
+        // Typing Effect
+        const phrases = ['AI-powered fashion stylist', 'virtual try-on experience', 'outfit recommendation engine', 'personal wardrobe assistant'];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function typeEffect() {
+            const typingText = document.getElementById('typingText');
+            const currentPhrase = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                typingText.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingText.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                isDeleting = true;
+                setTimeout(typeEffect, 2000);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                setTimeout(typeEffect, 500);
+            } else {
+                setTimeout(typeEffect, isDeleting ? 50 : 100);
+            }
+        }
+
+        // Outfit Generator
+        const tops = ['👕', '👔', '👚', '🧥', '👗'];
+        const bottoms = ['👖', '🩳', '👖', '🩲'];
+        const shoes = ['👟', '👠', '👢', '👞', '👡'];
+        const accessories = ['👜', '👒', '🧣', '🕶️', '🎒'];
+
+        function generateOutfit() {
+            const display = document.getElementById('outfitDisplay');
+            display.innerHTML = '';
+            
+            const outfit = [
+                tops[Math.floor(Math.random() * tops.length)],
+                bottoms[Math.floor(Math.random() * bottoms.length)],
+                shoes[Math.floor(Math.random() * shoes.length)],
+                accessories[Math.floor(Math.random() * accessories.length)]
+            ];
+            
+            outfit.forEach((item, index) => {
+                setTimeout(() => {
+                    const div = document.createElement('div');
+                    div.className = 'outfit-item';
+                    div.innerHTML = `${item}<span>${getItemName(item)}</span>`;
+                    display.appendChild(div);
+                }, index * 200);
+            });
+        }
+
+        function getItemName(emoji) {
+            const names = {
+                '👕': 'Top', '👔': 'Shirt', '👚': 'Blouse', '🧥': 'Jacket', '👗': 'Dress',
+                '👖': 'Jeans', '🩳': 'Shorts', '🩲': 'Briefs',
+                '👟': 'Sneakers', '👠': 'Heels', '👢': 'Boots', '👞': 'Loafers', '👡': 'Sandals',
+                '👜': 'Bag', '👒': 'Hat', '🧣': 'Scarf', '🕶️': 'Glasses', '🎒': 'Backpack'
+            };
+            return names[emoji] || 'Item';
+        }
+
+        function saveOutfit() {
+            const display = document.getElementById('outfitDisplay');
+            const items = display.querySelectorAll('.outfit-item');
+            
+            if (items.length === 0) {
+                alert('Generate an outfit first!');
+                return;
+            }
+            
+            const outfit = [];
+            items.forEach(item => {
+                outfit.push({
+                    emoji: item.textContent.replace(/[A-Za-z]/g, '').trim(),
+                    name: item.querySelector('span').textContent
+                });
+            });
+            
+            favorites.push({
+                id: Date.now(),
+                items: outfit,
+                date: new Date().toLocaleDateString()
+            });
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            renderFavorites();
+            alert('Outfit saved to favorites! ❤️');
+        }
+
+        // Wardrobe
+        function renderWardrobe() {
+            const grid = document.getElementById('wardrobeGrid');
+            grid.innerHTML = '<button class="add-item-btn" onclick="openAddModal()">+</button>';
+            
+            const filtered = currentFilter === 'all' 
+                ? wardrobe 
+                : wardrobe.filter(item => item.category === currentFilter);
+            
+            filtered.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'wardrobe-item';
+                div.innerHTML = `
+                    ${item.emoji}
+                    <button class="delete-btn" onclick="deleteItem(${item.id})">×</button>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderWardrobe();
+            });
+        });
+
+        function openAddModal() {
+            document.getElementById('addModal').classList.add('active');
+            selectedEmoji = null;
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+        }
+
+        document.querySelectorAll('#emojiGrid .emoji-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedEmoji = btn.dataset.emoji;
+                document.querySelectorAll('#emojiGrid .emoji-btn').forEach(b => b.style.borderColor = '');
+                btn.style.borderColor = 'var(--accent)';
+            });
+        });
+
+        function addItem() {
+            if (!selectedEmoji) {
+                alert('Please select an emoji!');
+                return;
+            }
+            
+            const name = document.getElementById('itemName').value || getItemName(selectedEmoji);
+            const emojiBtn = document.querySelector(`#emojiGrid .emoji-btn[data-emoji="${selectedEmoji}"]`);
+            const category = emojiBtn ? emojiBtn.dataset.category : 'tops';
+            
+            wardrobe.push({
+                id: Date.now(),
+                emoji: selectedEmoji,
+                name: name,
+                category: category
+            });
+            
+            localStorage.setItem('wardrobe', JSON.stringify(wardrobe));
+            renderWardrobe();
+            closeAddModal();
+            document.getElementById('itemName').value = '';
+        }
+
+        function deleteItem(id) {
+            wardrobe = wardrobe.filter(item => item.id !== id);
+            localStorage.setItem('wardrobe', JSON.stringify(wardrobe));
+            renderWardrobe();
+        }
+
+        // Virtual Try-On
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const previewImage = document.getElementById('previewImage');
+                const previewPlaceholder = document.getElementById('previewPlaceholder');
+                previewImage.src = e.target.result;
+                previewImage.style.display = 'block';
+                previewPlaceholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.querySelectorAll('.outfit-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.outfit-option').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedOutfitForTryOn = btn.dataset.emoji;
+            });
+        });
+
+        // Favorites
+        function renderFavorites() {
+            const grid = document.getElementById('favoritesGrid');
+            
+            if (favorites.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; opacity: 0.7; width: 100%;">No saved outfits yet. Generate some and save them!</p>';
+                return;
+            }
+            
+            grid.innerHTML = '';
+            favorites.forEach(fav => {
+                const card = document.createElement('div');
+                card.className = 'favorite-card';
+                card.innerHTML = `
+                    <button class="remove-favorite" onclick="removeFavorite(${fav.id})">×</button>
+                    <div class="outfit-display" style="margin: 15px 0; min-height: auto;">
+                        ${fav.items.map(item => `
+                            <div class="outfit-item" style="width: 70px; height: 80px; font-size: 30px;">
+                                ${item.emoji}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <p style="font-size: 12px; opacity: 0.6;">Saved on ${fav.date}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function removeFavorite(id) {
+            favorites = favorites.filter(fav => fav.id !== id);
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            renderFavorites();
+        }
+
+        // Initialize
+        generateStars();
+        typeEffect();
+        renderWardrobe();
+        renderFavorites();
+    </script>
+</body>
+</html>
+
